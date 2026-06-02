@@ -1,0 +1,37 @@
+# Web Scraping
+beautifulsoup4==4.12.2
+requests==2.31.0
+requests-cache==1.1.0
+
+# Data Processing
+pandas==2.1.3
+numpy==1.26.2
+
+# HTML Generation & Email
+Jinja2==3.1.2
+premailer==3.10.0
+
+# Scheduling (if using locally)
+APScheduler==3.10.4
+
+# Visualization
+matplotlib==3.8.2
+Pillow==10.1.0
+plotly==5.17.0
+kaleido==0.2.1
+
+# Database
+sqlalchemy==2.0.23
+
+# Utilities
+python-dotenv==1.0.0
+python-dateutil==2.8.2
+
+# RSS Parsing (optional)
+feedparser==6.0.10
+
+# Duplicate Detection (optional)
+python-Levenshtein==0.22.1
+
+# Development (optional)
+pytest==7.4.3

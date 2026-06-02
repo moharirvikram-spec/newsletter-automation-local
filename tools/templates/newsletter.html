@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ newsletter_title | default('Tech Trends in Accounting') }} - {{ issue_date.strftime('%B %d, %Y') }}</title>
+    <style>
+        /* Reset & Defaults */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #e0e0e0;
+            background-color: #0f0f0f;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #1f1f1f;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 4px solid #1e3a8a;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .issue-info {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+        
+        /* Section */
+        .section {
+            padding: 30px 20px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #60a5fa;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-left: 4px solid #3b82f6;
+            padding-left: 12px;
+        }
+        
+        /* Featured/Top Stat */
+        .featured-stat {
+            background-color: #2a3a5a;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+        }
+        
+        /* Infographic Section */
+        .infographic {
+            text-align: center;
+            margin: 20px 0;
+            background-color: #f9fafb;
+            padding: 20px;
+            border-radius: 4px;
+        }
+        
+        .infographic img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+        
+        .infographic-caption {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        /* Article Card */
+        .article-card {
+            background-color: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+        }
+        
+        .article-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .article-header {
+            padding: 15px;
+            background-color: #2a2a2a;
+        }
+        
+        .article-category {
+            display: inline-block;
+            background-color: #3b4a6a;
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+        }
+        
+        .article-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+        
+        .article-meta {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        
+        .article-meta span {
+            margin-right: 12px;
+        }
+        
+        .article-body {
+            padding: 0 15px 15px 15px;
+        }
+        
+        .article-summary {
+            font-size: 14px;
+            color: #b0b0b0;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .article-footer {
+            padding: 12px 15px;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .read-more {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .read-more:hover {
+            background-color: #2563eb;
+        }
+        
+        .article-source {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        
+        /* CTA Button */
+        .cta-section {
+            text-align: center;
+            padding: 20px;
+            background-color: #2a3a5a;
+            border-top: 2px solid #3b82f6;
+            border-bottom: 2px solid #3b82f6;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        
+        .cta-button:hover {
+            background-color: #2563eb;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #1f2937;
+            color: #d1d5db;
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 12px;
+            border-top: 4px solid #1e3a8a;
+        }
+        
+        .footer h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .footer-links {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+        
+        .footer-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .unsubscribe {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        
+        .unsubscribe a {
+            color: #9ca3af;
+            text-decoration: underline;
+        }
+        
+        .social-links {
+            margin: 15px 0;
+        }
+        
+        .social-links a {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            background-color: #374151;
+            border-radius: 50%;
+            text-align: center;
+            margin: 0 5px;
+            text-decoration: none;
+            color: white;
+        }
+        
+        .social-links a:hover {
+            background-color: #4b5563;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .section {
+                padding: 20px 15px;
+            }
+            
+            .article-card {
+                margin-bottom: 12px;
+            }
+            
+            .article-title {
+                font-size: 14px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white;
+            }
+            
+            .footer {
+                background-color: #f3f4f6;
+                color: #333;
+                border-top: 2px solid #ddd;
+            }
+            
+            .footer-links a {
+                color: #333;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- HEADER -->
+        <div class="header">
+            <h1>{{ newsletter_title | default('VJ') }}</h1>
+            <div class="header-subtitle">Weekly Digest</div>
+            <div class="issue-info">
+                Issue #{{ issue_number }} • {{ issue_date.strftime('%B %d, %Y') }}
+            </div>
+        </div>
+        
+        <!-- GREETING -->
+        <div class="section">
+            <p style="font-size: 14px; line-height: 1.6; color: #4b5563;">
+                Hi {{ subscriber_name | default('there') }},
+            </p>
+            <p style="font-size: 14px; line-height: 1.6; color: #4b5563; margin-top: 10px;">
+                This week brought {{ article_count | default(10) }} important developments in accounting technology. 
+                From AI-powered audit tools to cloud accounting innovations, we've curated the best stories for you.
+            </p>
+        </div>
+        
+        <!-- THIS WEEK'S HIGHLIGHTS -->
+        <div class="section">
+            <h2 class="section-title">📊 This Week's Highlights</h2>
+            
+            <div class="featured-stat">
+                <div class="stat-number">{{ trending_count | default(3) }}</div>
+                <div class="stat-label">Trending Topics</div>
+            </div>
+            
+            <ul style="margin-left: 20px; color: #4b5563; line-height: 1.8; font-size: 14px;">
+                {% for trend in trending_topics | default(['Cloud Accounting Solutions', 'AI in Finance', 'Compliance Tech']) %}
+                <li>{{ trend }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <!-- TREND VISUALIZATION -->
+        {% if infographic_url %}
+        <div class="section">
+            <h2 class="section-title">📈 30-Day Trend Analysis</h2>
+            <div class="infographic">
+                <img src="{{ infographic_url }}" alt="Trend visualization" style="max-width: 100%;">
+                <div class="infographic-caption">Based on {{ total_articles_analyzed | default(100) }}+ articles analyzed this month</div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- TOP ARTICLES -->
+        <div class="section">
+            <h2 class="section-title">🔥 Top Stories</h2>
+            
+            {% for article in articles %}
+            <div class="article-card">
+                <div class="article-header">
+                    <span class="article-category">{{ article.category }}</span>
+                    <h3 class="article-title">{{ article.title }}</h3>
+                    <div class="article-meta">
+                        <span>📰 {{ article.source }}</span>
+                        <span>📅 {{ article.published_date.strftime('%b %d') }}</span>
+                    </div>
+                </div>
+                
+                <div class="article-body">
+                    <p class="article-summary">{{ article.summary }}</p>
+                </div>
+                
+                <div class="article-footer">
+                    <a href="{{ article.url }}?utm_source=newsletter&utm_campaign={{ issue_number }}&utm_medium=email" class="read-more">Read Full Article</a>
+                    <div class="article-source">{{ article.source }}</div>
+                </div>
+            </div>
+            {% endfor %}
+            
+        </div>
+        
+        <!-- CTA -->
+        <div class="cta-section">
+            <p style="font-size: 14px; color: #1f2937; margin-bottom: 15px;">
+                <strong>Want more curated tech news?</strong>
+            </p>
+            <a href="{{ signup_url | default('#') }}" class="cta-button">Explore Our Archive</a>
+        </div>
+        
+        <!-- FOOTER -->
+        <div class="footer">
+            <h3>Tech Trends in Accounting</h3>
+            <p style="font-size: 13px; line-height: 1.6; color: #d1d5db; margin: 10px 0;">
+                Your weekly digest of the latest technology trends in accounting, finance, and business.
+            </p>
+            
+            <div class="footer-links">
+                <a href="{{ archive_url | default('#') }}">📚 Archive</a>
+                <a href="{{ preferences_url | default('#') }}">⚙️ Preferences</a>
+                <a href="{{ contact_url | default('#') }}">📧 Contact</a>
+            </div>
+            
+            <div class="social-links">
+                {% if twitter_url %}
+                <a href="{{ twitter_url }}" title="Twitter">𝕏</a>
+                {% endif %}
+                {% if linkedin_url %}
+                <a href="{{ linkedin_url }}" title="LinkedIn">in</a>
+                {% endif %}
+                {% if website_url %}
+                <a href="{{ website_url }}" title="Website">🌐</a>
+                {% endif %}
+            </div>
+            
+            <div class="unsubscribe">
+                <p>© {{ year | default(2026) }} Tech Trends in Accounting. All rights reserved.</p>
+                <p style="margin-top: 10px;">
+                    You're receiving this because you subscribed to our newsletter.<br>
+                    <a href="{{ unsubscribe_url | default('#') }}">Unsubscribe instantly</a> | 
+                    <a href="{{ preferences_url | default('#') }}">Manage preferences</a>
+                </p>
+            </div>
+        </div>
+        
+        <!-- TRACKING PIXEL -->
+        <img src="{{ tracking_url }}" alt="" width="1" height="1" style="display:none;">
+        
+    </div>
+</body>
+</html>

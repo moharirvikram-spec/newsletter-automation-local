@@ -1,0 +1,71 @@
+name: Daily Newsletter Automation
+
+on:
+  # Schedule for 7:00 AM UTC daily (adjust timezone as needed)
+  schedule:
+    - cron: '0 7 * * *'
+  
+  # Allow manual trigger from Actions tab
+  workflow_dispatch:
+
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r tools/requirements.txt
+    
+    - name: Run newsletter workflow
+      env:
+        # GitHub Secrets (set these in repo Settings → Secrets)
+        SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+        SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}
+        NEWSLETTER_DB_PATH: ${{ secrets.NEWSLETTER_DB_PATH || '.tmp/newsletter.db' }}
+      run: |
+        echo "Starting newsletter automation..."
+        python3 run_newsletter.py
+        echo "Newsletter completed!"
+    
+    - name: Upload logs and artifacts
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: newsletter-run-${{ github.run_number }}
+        path: .tmp/
+        retention-days: 30
+    
+    - name: Create issue on failure
+      if: failure()
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: `❌ Newsletter failed on ${new Date().toLocaleDateString()}`,
+            body: `
+            **Workflow Run:** [#${context.runId}](${context.server_url}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+            
+            Check the run logs for details.
+            `
+          })
+    
+    - name: Send success notification
+      if: success()
+      run: |
+        echo "✅ Newsletter sent successfully!"
+        echo "Check artifacts for logs and generated files"
